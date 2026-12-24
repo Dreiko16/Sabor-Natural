@@ -1,0 +1,118 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f8f6f0;
+    color: #3a2a1a;
+}
+header {
+    background: linear-gradient(135deg, #2d5016, #4a7c23);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.header-content { display: flex; align-items: center; gap: 1rem; }
+.logo { height: 70px; border-radius: 50%; background: white; padding: 4px; }
+header h1 { font-size: 1.8rem; letter-spacing: 2px; }
+header p { font-size: 0.9rem; opacity: 0.9; }
+nav button {
+    background: transparent;
+    border: 2px solid #c4a574;
+    color: white;
+    padding: 0.5rem 1.2rem;
+    margin-left: 0.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+nav button.activo, nav button:hover {
+    background: #c4a574;
+    color: #2d5016;
+    font-weight: bold;
+}
+main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+.seccion { display: none; }
+.seccion.activa { display: block; }
+.layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+}
+.productos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+.card-prod {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #e8e0d0;
+}
+.card-prod h4 { color: #2d5016; margin-bottom: 0.5rem; }
+.card-prod .precio { font-size: 1.2rem; color: #5c4033; font-weight: bold; }
+.card-prod button {
+    margin-top: 0.8rem;
+    background: #4a7c23;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+}
+.panel-factura {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: fit-content;
+    border-top: 5px solid #4a7c23;
+}
+.panel-factura h2 { color: #2d5016; margin-bottom: 1rem; }
+input {
+    width: 100%;
+    padding: 0.7rem;
+    margin: 0.4rem 0;
+    border: 1px solid #d4c4a8;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+#lista-carrito { list-style: none; margin: 1rem 0; }
+#lista-carrito li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed #e0d0b0;
+}
+.totales { margin: 1rem 0; font-size: 1.05rem; }
+#adeuda-line { color: #c0392b; font-weight: bold; }
+.btn-principal {
+    width: 100%;
+    background: #2d5016;
+    color: white;
+    border: none;
+    padding: 0.9rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+.btn-principal:hover { background: #1e3a0f; }
+.factura-item {
+    background: white;
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+    border-radius: 8px;
+    border-left: 5px solid #4a7c23;
+}
+.adeuda { color: #c0392b; font-weight: bold; }
+.pagado { color: #27ae60; }
+@media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    header { flex-direction: column; text-align: center; }
+    nav { margin-top: 1rem; }
+}
