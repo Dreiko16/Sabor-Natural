@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabor Natural - Facturación</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, sans-serif; background: #f8f6f0; color: #3a2a1a; }
+        header { background: linear-gradient(135deg, #2d5016, #4a7c23); color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .header-content { display: flex; align-items: center; gap: 0.8rem; }
+        .logo { height: 60px; border-radius: 50%; background: white; padding: 3px; }
+        header h1 { font-size: 1.4rem; letter-spacing: 1px; }
+        nav button { background: transparent; border: 2px solid #c4a574; color: white; padding: 0.4rem 1rem; margin: 0.3rem; border-radius: 20px; cursor: pointer; }
+        nav button.activo, nav button:hover { background: #c4a574; color: #2d5016; font-weight: bold; }
+        main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+        .seccion { display: none; }
+        .seccion.activa { display: block; }
+        .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+        .productos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.8rem; }
+        .card-prod img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem; background: #f0ebe0; }
+        .card-prod { background: white; border-radius: 12px; padding: 0.8rem; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .preview-img { max-width: 100%; max-height: 120px; margin: 0.5rem 0; border-radius: 8px; display: none; }
+        .card-prod h4 { color: #2d5016; margin-bottom: 0.4rem; }
+        .card-prod .precio { font-size: 1.15rem; color: #5c4033; font-weight: bold; }
+        .card-prod button { margin-top: 0.6rem; background: #4a7c23; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 18px; cursor: pointer; }
+        .panel-factura { background: white; padding: 1.2rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-top: 5px solid #4a7c23; }
+        .panel-factura h2 { color: #2d5016; margin-bottom: 0.8rem; }
+        input { width: 100%; padding: 0.65rem; margin: 0.35rem 0; border: 1px solid #d4c4a8; border-radius: 8px; font-size: 1rem; }
+        #lista-carrito { list-style: none; margin: 0.8rem 0; }
+        #lista-carrito li { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0; border-bottom: 1px dashed #e0d0b0; }
+        .totales { margin: 0.8rem 0; }
+        #adeuda-line { color: #c0392b; font-weight: bold; }
+        .btn-principal { width: 100%; background: #2d5016; color: white; border: none; padding: 0.85rem; border-radius: 8px; font-size: 1.05rem; cursor: pointer; margin-top: 0.4rem; }
+        .factura-item { background: white; padding: 0.9rem; margin-bottom: 0.7rem; border-radius: 8px; border-left: 5px solid #4a7c23; }
+        .adeuda { color: #c0392b; font-weight: bold; }
+        .pagado { color: #27ae60; }
+        @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } header { flex-direction: column; text-align: center; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <img src="logo.png" alt="Sabor Natural" class="logo" onerror="this.style.display='none'">
+            <div>
+                <h1>SABOR NATURAL</h1>
+                <p style="font-size:0.85rem;opacity:0.9;">El sabor que necesitas</p>
+            </div>
+        </div>
+        <nav>
+            <button onclick="mostrar('facturar')" class="activo">Facturar</button>
+            <button onclick="mostrar('productos')">Productos</button>
+            <button onclick="mostrar('facturas')">Facturas</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="facturar" class="seccion activa">
+            <div class="layout">
+                <div class="productos-grid" id="grid"></div>
+                <aside class="panel-factura">
+                    <h2>Nueva Factura</h2>
+                    <input type="text" id="cliente" placeholder="Nombre del cliente">
+                    <ul id="lista-carrito"></ul>
+                    <div class="totales">
+                        <p>Total: <strong>RD$<span id="total">0.00</span></strong></p>
+                        <label>Pagado ahora:</label>
+                        <input type="number" id="pagado" step="0.01" value="0" oninput="actualizarTotales()">
+                        <p id="adeuda-line">Adeuda: <strong>RD$<span id="adeuda">0.00</span></strong></p>
+                    </div>
+                    <button class="btn-principal" onclick="generarFactura()">Generar Factura</button>
+                </aside>
+            </div>
+        </section>
+
+        <section id="productos" class="seccion">
+            <h2 style="color:#2d5016;margin-bottom:1rem;">Administrar Productos</h2>
+            <form onsubmit="agregarProducto(event)">
+                <input type="text" id="nuevo-nombre" placeholder="Nombre del artículo" required>
+                <input type="number" id="nuevo-precio" step="0.01" placeholder="Precio (RD$)" required>
+                <input type="url" id="nuevo-url" placeholder="URL de la imagen (opcional)">
+                <label style="display:block;margin:0.4rem 0;font-size:0.9rem;color:#5c4033;">O subir desde el dispositivo:</label>
+                <input type="file" id="nuevo-archivo" accept="image/*">
+                <img id="preview" class="preview-img" alt="Vista previa">
+                <button type="submit" class="btn-principal">Agregar Producto</button>
+            </form>
+            <div id="lista-productos" style="margin-top:1.5rem;"></div>
+        </section>
+
+        <section id="facturas" class="seccion">
+            <h2 style="color:#2d5016;margin-bottom:1rem;">Facturas y Balances</h2>
+            <div id="lista-facturas"></div>
+        </section>
+    </main>
+
+    <script>
+        let productos = JSON.parse(localStorage.getItem('sn_productos') || '[]');
+        let facturas  = JSON.parse(localStorage.getItem('sn_facturas') || '[]');
+        let carrito   = [];
+
+        function guardar() {
+            localStorage.setItem('sn_productos', JSON.stringify(productos));
+            localStorage.setItem('sn_facturas', JSON.stringify(facturas));
+        }
+
+        function mostrar(seccion) {
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+            document.getElementById(seccion).classList.add('activa');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('activo'));
+            event.target.classList.add('activo');
+            if (seccion === 'productos') renderListaProductos();
+            if (seccion === 'facturas') renderFacturas();
+        }
+
+        function renderGrid() {
+            document.getElementById('grid').innerHTML = productos.map(p => `
+                <div class="card-prod">
+                    ${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : '<div style="height:120px;background:#f0ebe0;border-radius:8px;margin-bottom:0.5rem;"></div>'}
+                    <h4>${esc(p.nombre)}</h4>
+                    <div class="precio">RD$${p.precio.toFixed(2)}</div>
+                    <button onclick="agregarCarrito(${p.id})">Agregar</button>
+                </div>
+            `).join('') || '<p>No hay productos. Ve a Productos para agregar.</p>';
+        }
+
+        function agregarCarrito(id) {
+            const p = productos.find(x => x.id === id);
+            if (!p) return;
+            const item = carrito.find(i => i.id === id);
+            if (item) item.cantidad++;
+            else carrito.push({ ...p, cantidad: 1 });
+            renderCarrito();
+        }
+
+        function renderCarrito() {
+            document.getElementById('lista-carrito').innerHTML = carrito.map((item, i) => `
+                <li>
+                    <span>${esc(item.nombre)} ×${item.cantidad}</span>
+                    <span>RD$${(item.precio * item.cantidad).toFixed(2)}</span>
+                    <button onclick="quitar(${i})" style="background:#c0392b;color:#fff;border:none;border-radius:4px;padding:2px 7px;cursor:pointer;">×</button>
+                </li>
+            `).join('');
+            actualizarTotales();
+        }
+
+        function quitar(i) { carrito.splice(i, 1); renderCarrito(); }
+
+        function actualizarTotales() {
+            const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+            const pagado = parseFloat(document.getElementById('pagado').value) || 0;
+            const adeuda = Math.max(0, total - pagado);
+            document.getElementById('total').textContent = total.toFixed(2);
+            document.getElementById('adeuda').textContent = adeuda.toFixed(2);
+        }
+
+        function generarFactura() {
+            if (!carrito.length) return alert('Agrega productos');
+            const cliente = document.getElementById('cliente').value.trim();
+            if (!cliente) return alert('Escribe el nombre del cliente');
+
+            const total = parseFloat(document.getElementById('total').textContent);
+            const pagado = parseFloat(document.getElementById('pagado').value) || 0;
+            const adeuda = Math.max(0, total - pagado);
+
+            const factura = {
+                id: 'SN-' + Date.now(),
+                fecha: new Date().toLocaleString('es-DO'),
+                cliente, items: [...carrito], total, pagado, adeuda
+            };
+            facturas.unshift(factura);
+            guardar();
+            imprimir(factura);
+            carrito = [];
+            document.getElementById('cliente').value = '';
+            document.getElementById('pagado').value = '0';
+            renderCarrito();
+        }
+
+        function imprimir(f) {
+            const w = window.open('', '_blank', 'width=400,height=650');
+            const rows = f.items.map(i => `
+                <tr>
+                    <td>${esc(i.nombre)}</td>
+                    <td style="text-align:center">${i.cantidad}</td>
+                    <td style="text-align:right">RD$${i.precio.toFixed(2)}</td>
+                    <td style="text-align:right">RD$${(i.precio*i.cantidad).toFixed(2)}</td>
+                </tr>`).join('');
+            w.document.write(`
+                <html><head><title>Factura ${f.id}</title>
+                <style>
+                    body{font-family:monospace;width:300px;margin:0 auto;padding:12px;}
+                    .center{text-align:center;} h2{color:#2d5016;margin:4px 0;}
+                    table{width:100%;border-collapse:collapse;margin:8px 0;}
+                    td,th{padding:3px;border-bottom:1px dashed #ccc;font-size:0.9em;}
+                    .bold{font-weight:bold;} hr{border:none;border-top:1px dashed #000;margin:6px 0;}
+                </style></head><body>
+                <div class="center">
+                    <img src="logo.png" style="height:70px;" onerror="this.style.display='none'">
+                    <h2>SABOR NATURAL</h2>
+                    El sabor que necesitas
+                </div>
+                <div class="center" style="font-size:0.85em;margin:6px 0;">
+                    Calle Jerusalén #58<br>Sector José Blanche<br>San Pedro de Macorís<br>Tel: 809-217-4900
+                </div>
+                <hr>
+                <div class="center"><strong>${f.id}</strong></div>
+                <div>Fecha: ${f.fecha}</div>
+                <div>Cliente: <strong>${esc(f.cliente)}</strong></div>
+                <hr>
+                <table>
+                    <tr><th>Producto</th><th>Cant</th><th>P.Unit</th><th>Total</th></tr>
+                    ${rows}
+                </table>
+                <hr>
+                <div class="bold">TOTAL: RD$${f.total.toFixed(2)}</div>
+                <div>PAGADO: RD$${f.pagado.toFixed(2)}</div>
+                <div class="bold" style="color:#c0392b;">ADEUDA: RD$${f.adeuda.toFixed(2)}</div>
+                <hr>
+                <div class="center" style="font-size:0.8em;margin-top:12px;">
+                    ¡Gracias por su preferencia!<br>Helados • Comida • Sazonadores • Jugos
+                </div>
+                <scr' + 'ipt>window.onload=()=>window.print()</scr' + 'ipt>
+                </body></html>
+            `);
+            w.document.close();
+        }
+
+        function agregarProducto(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('nuevo-nombre').value.trim();
+            const precio = parseFloat(document.getElementById('nuevo-precio').value);
+            const url = document.getElementById('nuevo-url').value.trim();
+            const archivo = document.getElementById('nuevo-archivo').files[0];
+
+            if (!nombre || precio <= 0) return alert('Datos inválidos');
+
+            const guardarProducto = (imagen) => {
+                productos.push({ id: Date.now(), nombre, precio, imagen: imagen || '' });
+                guardar();
+                e.target.reset();
+                document.getElementById('preview').style.display = 'none';
+                renderGrid();
+                renderListaProductos();
+            };
+
+            if (archivo) {
+                const reader = new FileReader();
+                reader.onload = () => guardarProducto(reader.result);
+                reader.readAsDataURL(archivo);
+            } else {
+                guardarProducto(url);
+            }
+        }
+
+        // Vista previa de imagen local
+        document.getElementById('nuevo-archivo').addEventListener('change', function() {
+            const file = this.files[0];
+            const preview = document.getElementById('preview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        function renderListaProductos() {
+            document.getElementById('lista-productos').innerHTML = productos.map(p => `
+                <div class="factura-item" style="display:flex;align-items:center;gap:0.8rem;">
+                    ${p.imagen ? `<img src="${esc(p.imagen)}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;" onerror="this.style.display='none'">` : ''}
+                    <div style="flex:1;">
+                        <strong>${esc(p.nombre)}</strong> — RD$${p.precio.toFixed(2)}
+                    </div>
+                    <button onclick="eliminarProducto(${p.id})" style="background:#c0392b;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;">Eliminar</button>
+                </div>
+            `).join('') || '<p>No hay productos.</p>';
+        }
+
+        function eliminarProducto(id) {
+            if (!confirm('¿Eliminar?')) return;
+            productos = productos.filter(p => p.id !== id);
+            guardar();
+            renderGrid();
+            renderListaProductos();
+        }
+
+        function renderFacturas() {
+            let totalAdeuda = 0;
+            document.getElementById('lista-facturas').innerHTML = facturas.map(f => {
+                totalAdeuda += f.adeuda;
+                return `
+                    <div class="factura-item">
+                        <strong>${f.id}</strong> — ${f.fecha}<br>
+                        Cliente: ${esc(f.cliente)}<br>
+                        Total: RD$${f.total.toFixed(2)} |
+                        Pagado: <span class="pagado">RD$${f.pagado.toFixed(2)}</span> |
+                        <span class="adeuda">Adeuda: RD$${f.adeuda.toFixed(2)}</span>
+                        <button onclick='imprimir(${JSON.stringify(f)})' style="margin-left:8px;padding:3px 8px;border-radius:4px;cursor:pointer;">Imprimir</button>
+                    </div>
+                `;
+            }).join('') || '<p>No hay facturas aún.</p>';
+            if (facturas.length) {
+                document.getElementById('lista-facturas').innerHTML += 
+                    `<p style="margin-top:1rem;font-size:1.1rem;"><strong>Total pendiente: RD$${totalAdeuda.toFixed(2)}</strong></p>`;
+            }
+        }
+
+        function esc(t) {
+            const map = {'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'};
+            return String(t||'').replace(/[&<>"']/g, c => map[c]);
+        }
+
+        // Inicio
+        renderGrid();
+        renderCarrito();
+    </script>
+</body>
+</html>
